@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# Data files (generated at runtime)
+data/latest-capture.json
+data/latest-capture.pcap
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

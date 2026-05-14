@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP/HTTPS Packet Capturing - Network Security Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+
+    <!-- ═══════════════ TOP BAR ═══════════════ -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-icon">🛡️</div>
+        <h1>HTTP / HTTPS Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="datasetStatus">
+          <div class="status-dot" id="statusPulse"></div>
+          <span id="statusText">Ready</span>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+          <span class="sun">☀️</span><span class="moon" style="display:none;">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+
+      <!-- ═══════════════ METRICS ROW ═══════════════ -->
+      <section class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-icon">📦</div>
+          <div class="metric-body">
+            <span class="metric-value" id="totalPacketCount">0</span>
+            <span class="metric-label">Total Packets</span>
+          </div>
+        </div>
+        <div class="metric-card metric-http">
+          <div class="metric-icon">🔓</div>
+          <div class="metric-body">
+            <span class="metric-value" id="httpPacketCount">0</span>
+            <span class="metric-label">HTTP</span>
+          </div>
+        </div>
+        <div class="metric-card metric-https">
+          <div class="metric-icon">🔒</div>
+          <div class="metric-body">
+            <span class="metric-value" id="httpsPacketCount">0</span>
+            <span class="metric-label">HTTPS</span>
+          </div>
+        </div>
+        <div class="metric-card metric-risk">
+          <div class="metric-icon">⚠️</div>
+          <div class="metric-body">
+            <span class="metric-value" id="riskLevel">Low</span>
+            <span class="metric-label" id="riskMetric">0 Critical, 0 High</span>
+          </div>
+        </div>
+        <div class="metric-card metric-chart">
+          <div class="chart-box">
+            <canvas id="trafficChart"></canvas>
+          </div>
+          <span class="metric-label">Traffic Split</span>
+        </div>
+      </section>
+
+      <!-- ═══════════════ TOOLBAR ═══════════════ -->
+      <section class="toolbar">
+        <div class="toolbar-left">
+          <div class="toolbar-group">
+            <label for="interfaceSelect">Interface</label>
+            <select id="interfaceSelect">
+              <option value="">Default</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="captureDuration">Duration</label>
+            <input id="captureDuration" type="number" min="3" max="120" value="15">
+          </div>
+          <button id="startCapture" class="btn-primary" type="button">▶ Start Capture</button>
+        </div>
+        <div class="toolbar-right">
+          <div class="toolbar-group">
+            <label for="packetSearch">Search</label>
+            <input id="packetSearch" type="search" placeholder="Filter packets...">
+          </div>
+          <div class="toolbar-group export-group">
+            <button id="exportJSON" class="btn-outline" type="button">📥 JSON</button>
+            <button id="exportCSV" class="btn-outline" type="button">📥 CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+      <section class="content-area">
+
+        <!-- Packet Table Panel -->
+        <div class="card table-card">
+          <div class="card-header">
+            <h2>Captured Packets</h2>
+            <div class="filter-tabs" role="tablist">
+              <button class="tab active" type="button" data-filter="all">All</button>
+              <button class="tab" type="button" data-filter="HTTP">HTTP</button>
+              <button class="tab" type="button" data-filter="HTTPS">HTTPS</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Time</th>
+                  <th>Protocol</th>
+                  <th>Source</th>
+                  <th>Destination</th>
+                  <th>Host</th>
+                  <th>Method</th>
+                  <th>Info</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="packetTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Packet Inspector Panel -->
+        <aside class="card inspector-card">
+          <div class="card-header">
+            <h2>Packet Inspector</h2>
+          </div>
+          <div id="packetDetails" class="inspector-body">
+            Select a packet from the table to view details.
+          </div>
+        </aside>
+
+      </section>
+
+      <!-- ═══════════════ COMPARISON + NOTES ═══════════════ -->
+      <section class="bottom-row">
+        <div class="card">
+          <div class="card-header"><h2>Security Comparison</h2></div>
+          <div id="comparisonCards" class="comparison-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Capture Workflow</h2></div>
+          <ol class="workflow-list">
+            <li>Run the dashboard server from an <strong>Administrator</strong> terminal so Scapy can access packet capture.</li>
+            <li>Click <strong>Start Capture</strong>, then generate HTTP and HTTPS traffic in your browser.</li>
+            <li>Use safe test data only; captured HTTP credentials and cookies can be readable.</li>
+            <li>Review visible HTTP fields, encrypted HTTPS fields, and remaining TLS metadata.</li>
+            <li>Use filters and search to compare risk, payload visibility, and TLS protections.</li>
+          </ol>
+        </div>
+      </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="data/captures.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
